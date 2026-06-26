@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "Portfolio API",
+    "description": "API de gerenciamento de portfólio de projetos. Sistema de classificação de risco, workflow de status e associação de membros.\n\n## Autenticação\nA maioria dos endpoints requer token JWT no header `Authorization: Bearer <token>`. Obtenha o token via `POST /login`.\n\n## Workflow de Status\nPLANEJADO → EM_ANDAMENTO → CONCLUIDO | CANCELADO\n\n## Classificação de Risco\n- ALTO: orçamento > R$ 1.000.000,00\n- MEDIO: entre R$ 500.000,00 e R$ 1.000.000,00\n- BAIXO: < R$ 500.000,00\n\nBase URL: {{base_url}}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Endpoints públicos de autenticação",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('token', jsonData.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\",\n  \"nome\": \"Administrador\",\n  \"email\": \"admin@codegroup.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": ["{{base_url}}"],
+              "path": ["register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('token', jsonData.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projetos",
+      "description": "CRUD completo de projetos. Requer token JWT.",
+      "item": [
+        {
+          "name": "Listar Projetos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/projetos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Projeto por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1"]
+            }
+          }
+        },
+        {
+          "name": "Criar Projeto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Projeto Alpha\",\n  \"descricao\": \"Projeto de desenvolvimento do sistema X\",\n  \"dataInicio\": \"2025-01-15\",\n  \"dataFim\": \"2025-12-20\",\n  \"orcamento\": 750000.00,\n  \"gerente\": \"Maria Silva\",\n  \"status\": \"PLANEJADO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/projetos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar Projeto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Projeto Alpha - Atualizado\",\n  \"descricao\": \"Descrição atualizada do projeto\",\n  \"dataInicio\": \"2025-01-15\",\n  \"dataFim\": \"2025-11-30\",\n  \"orcamento\": 900000.00,\n  \"gerente\": \"Maria Silva\",\n  \"status\": \"EM_ANDAMENTO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1"]
+            }
+          }
+        },
+        {
+          "name": "Transicionar Status",
+          "description": "Avança o status no workflow: PLANEJADO → EM_ANDAMENTO → CONCLUIDO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"novoStatus\": \"EM_ANDAMENTO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Adicionar Membro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idPessoa\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1/membros",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1", "membros"]
+            }
+          }
+        },
+        {
+          "name": "Remover Membro",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1/membros/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1", "membros", "1"]
+            }
+          }
+        },
+        {
+          "name": "Excluir Projeto",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/projetos/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "projetos", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Membros (Mock API)",
+      "description": "API mock pública que retorna membros disponíveis para associação a projetos.",
+      "item": [
+        {
+          "name": "Listar Membros",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/membros",
+              "host": ["{{base_url}}"],
+              "path": ["api", "membros"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Membro por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/membros/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "membros", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "description": "Relatórios e resumos do portfólio de projetos.",
+      "item": [
+        {
+          "name": "Resumo do Portfolio",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/portfolio/resumo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "portfolio", "resumo"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "description": "Endpoint de teste para verificar autenticação JWT.",
+      "item": [
+        {
+          "name": "Hello (protegido)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/hello",
+              "host": ["{{base_url}}"],
+              "path": ["hello"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+server:
+  http2:
+    enabled: true
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_DB_SERVER_ADDRESS:localhost}:${POSTGRES_DB_SERVER_PORT:5432}/portfolio
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:testPassword}
+    hikari:
+      pool-name: PortfolioHikariPool
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+  jta:
+    enabled: false
+
+springdoc:
+  show-actuator: true
+
+management:
+  endpoint:
+    health:
+      show-details: ALWAYS
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework: INFO
+    com.codegroup.api: INFO
+
+jwt:
+  secretKey: secret
+  issuer: www.fakesite.com
+  expirationMinute: 30
+
+swagger:
+  contact-name: Jose R Zielinski
+  contact-mail: jose.zielinski@outlook.com
+  contact-url: https://fakesite.com
+  app-name: Portfolio de Projetos
+  app-description: "Sistema de gerenciamento de portfólio de projetos - Desafio CODE Java. CRUD de projetos, classificação dinâmica de risco, workflow de status, API mockada de membros e relatório do portfólio."
+  app-version: 1.0.0
+  app-license-url: https://www.apache.org/licenses/LICENSE-2.0.html
+  app-license: Apache 2.0

@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: postgres:16
+    platform: linux/arm64
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    platform: linux/arm64
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    volumes:
+      - .:/app  
+      # 🔥 Código sincronizado
+    environment:
+      - "POSTGRES_DB_SERVER_ADDRESS=db"
+      - "POSTGRES_DB_SERVER_PORT=5432"
+      - "POSTGRES_USER=postgres"
+      - "POSTGRES_PASSWORD=postgres"
+    depends_on:
+      - db
